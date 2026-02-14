@@ -9,13 +9,13 @@ import java.util.List;
  */
 public class WatchTarget {
     private String path;
-    private List<FileSnapshot> baseline;
+    private List<Snapshot> baseline;
 
     // REQUIRES: path is not null
     // EFFECTS: Initializes a watch target with the given path.
     public WatchTarget(String path) {
         this.path = path;  // stub
-        this.baseline = new ArrayList<FileSnapshot>();  // stub
+        this.baseline = new ArrayList<Snapshot>();  // stub
      }
 
     // EFFECTS: Returns the file or folder path of this watch target.
@@ -24,13 +24,13 @@ public class WatchTarget {
     }
 
     // EFFECTS: Returns the baseline snapshots of this watch target.
-    public List<FileSnapshot> getBaseline() {
+    public List<Snapshot> getBaseline() {
         return new ArrayList<>(baseline);  // stub
     }
 
     // MODIFIES: this
     // EFFECTS: Takes a snapshot of the current state of the files at the watch target and updates the baseline.
-    public void takeSnapshot() {
+    public Snapshot takeSnapshot() {
         // stub
     }
 

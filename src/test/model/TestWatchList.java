@@ -14,8 +14,8 @@ public class TestWatchList {
     @BeforeEach
     void runBefore() {
         watchList = new WatchList();
-        watchTargetA = new WatchTarget("file1.txt", "hash1");
-        watchTargetB = new WatchTarget("file2.txt", "hash2");
+        watchTargetA = new WatchTarget("file1.txt");
+        watchTargetB = new WatchTarget("file2.txt");
     }
 
     @Test
