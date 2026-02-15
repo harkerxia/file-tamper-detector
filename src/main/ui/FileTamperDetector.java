@@ -1,5 +1,6 @@
 package ui;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
 import model.WatchList;
@@ -29,7 +30,7 @@ public class FileTamperDetector {
             try {
                 processCommand(command);
             } catch (Exception e) {
-                System.out.println("🔴[ERROR]: " + e.getMessage());
+                System.out.println("[ERROR]: " + e.getMessage());
             }
         }
         System.out.println("Cya nya!");
@@ -40,7 +41,8 @@ public class FileTamperDetector {
         System.out.println("a -> Add a file/folder to watch list");
         System.out.println("d -> Delete a target from watch list");
         System.out.println("s -> Show all targets in watch list");
-        System.out.println("c -> Check integrity of all targets");
+        System.out.println("t -> Take baseline snapshot for watch list");
+        System.out.println("c -> Check integrity of all targets in watch list");
         System.out.println("q -> Quit");
     }
 
@@ -51,32 +53,42 @@ public class FileTamperDetector {
             deleteTarget();
         } else if (command.equals("s")) {
             showWatchList();
+        } else if (command.equals("t")) {
+            takeSnapshot();
         } else if (command.equals("c")) {
             checkIntegrity();
         } else if (command.equals("q")) {
             isRunning = false;
         } else {
-            System.out.println("🔴[ERROR]: Unknown command, please try again.");
+            System.out.println("[ERROR]: Unknown command, please try again.");
         }
     }
 
     private void addTarget() throws Exception {
         System.out.print("Enter the path to add to the watch list: ");
         String path = scanner.nextLine();
-        if (path.isEmpty()) {
-            System.out.println("🔴[ERROR]: Path cannot be empty.");
-            return;
+        try {
+            WatchTarget target = new WatchTarget(path);
+            watchList.addWatchTarget(target);
+            System.out.println("[OK] Successfully added: " + path);
+        } catch (IOException e) {
+            System.out.println("[ERROR]: Cannot find file at " + path);
+        } catch (Exception e) {
+            System.out.println("[ERROR]: " + e.getMessage());
         }
-        WatchTarget target = new WatchTarget(path);
-        watchList.addWatchTarget(target);
-        System.out.println("✅[OK] Successfully added: " + path);
     }
 
     private void deleteTarget() throws Exception {
+        List<WatchTarget> targets = watchList.getWatchList();
+        if (targets.isEmpty()) {
+            System.out.println("The watch list is currently empty.");
+            return;
+        }
+
         System.out.print("Enter the path to delete from the watch list: ");
         String path = scanner.nextLine();
         WatchTarget targetToRemove = null;
-        for (WatchTarget target : watchList.getWatchList()) {
+        for (WatchTarget target : targets) {
             if (target.getPath().equals(path)) {
                 targetToRemove = target;
                 break;
@@ -84,9 +96,9 @@ public class FileTamperDetector {
         }
         if (targetToRemove != null) {
             watchList.removeWatchTarget(targetToRemove);
-            System.out.println("✅[OK] Successfully deleted: " + path);
+            System.out.println("[OK] Successfully deleted: " + path);
         } else {
-            System.out.println("🔴[ERROR]: Path not found in watch list: " + path);
+            System.out.println("[ERROR]: Path not found in watch list: " + path);
         }
     }
 
@@ -102,23 +114,36 @@ public class FileTamperDetector {
         }
     }
 
+    private void takeSnapshot() throws Exception {
+        List<WatchTarget> targets = watchList.getWatchList();
+        if (targets.isEmpty()) {
+            System.out.println("The watch list is currently empty.");
+            return;
+        }
+
+        for (WatchTarget target : targets) {
+            target.takeSnapshot();
+        }
+        System.out.println("[OK] Baseline snapshot taken for all targets in the watch list.");
+    }
+
     private void checkIntegrity() throws Exception {
         System.out.println("Running integrity check...");
         List<WatchTarget> targets = watchList.getWatchList();
-        boolean foundIssue = false;
-
+        boolean isAlert = false;
         for (WatchTarget target : targets) {
             List<String> report = target.checkIntegrity();
             if (!report.isEmpty()) {
+                System.out.println(target.getPath());
                 for (String issue : report) {
-                    System.out.println("⚠️[ALERT] " + issue);
+                    System.out.println(" - [ALERT] " + issue);
                 }
-                foundIssue = true;
+                isAlert = true;
             }
         }
-
-        if (!foundIssue) {
-            System.out.println("✅[OK] No changes detected in any targets in the watch list.");
+        
+        if (!isAlert) {
+            System.out.println("[OK] No changes detected for targets in the watch list.");
         }
     }
 }

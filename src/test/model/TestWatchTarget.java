@@ -16,6 +16,7 @@ public class TestWatchTarget {
     private WatchTarget watchTargetB;
     private String filePathA = "file1.txt";
     private String filePathB = "file2.txt";
+    private String filePathC = "file3.txt";
 
     @BeforeEach
     void runBefore() throws Exception {
@@ -30,9 +31,14 @@ public class TestWatchTarget {
         assertFalse(watchTargetA.getBaseline().isEmpty());
         assertEquals(1, watchTargetA.getBaseline().size());
         assertEquals(filePathA, watchTargetA.getBaseline().get(0).getPath());
+
         assertFalse(watchTargetB.getBaseline().isEmpty());
         assertEquals(1, watchTargetB.getBaseline().size());
         assertEquals(filePathB, watchTargetB.getBaseline().get(0).getPath());
+        
+        assertThrows(java.io.IOException.class, () -> {
+            new WatchTarget(filePathC);
+        });
     }
 
     @Test
@@ -50,6 +56,7 @@ public class TestWatchTarget {
         Snapshot snapshotB = watchTargetB.takeSnapshot();
         assertFalse(watchTargetA.getBaseline().isEmpty());
         assertFalse(watchTargetB.getBaseline().isEmpty());
+
         assertEquals(2, watchTargetA.getBaseline().size());
         assertEquals(2, watchTargetB.getBaseline().size());
         assertEquals(snapshotA, watchTargetA.getBaseline().get(1));
@@ -78,7 +85,6 @@ public class TestWatchTarget {
         long before = watchTargetA.getBaseline().get(0).getLastModified();
         Thread.sleep(100);
         createFile(filePathA, "Modified Content");
-
         Snapshot snapshot = watchTargetA.takeSnapshot();
         long after = snapshot.getLastModified();
         assertTrue(after > before);
@@ -101,7 +107,11 @@ public class TestWatchTarget {
         Thread.sleep(100);
         createFile(filePathA, "Modified Content");
         List<String> report = watchTargetA.checkIntegrity();
-        assertFalse(report.isEmpty());
+        String message = report.get(0);
+        assertTrue(message.contains("Modified between"));
+        deleteDirectory(new File(filePathA));
+        report = watchTargetA.checkIntegrity();
+        assertTrue(report.get(1).contains("Deleted after"));
     }
 
     @Test
@@ -130,7 +140,7 @@ public class TestWatchTarget {
 
         createFile(subPath + File.separator + "1919810.txt", "1145141919810");
         assertFalse(dirTarget.checkIntegrity().isEmpty());
-        assertEquals("Modified: " + path, dirTarget.checkIntegrity().get(0));
+        assertTrue(dirTarget.checkIntegrity().get(0).contains("Modified between"));
 
         deleteDirectory(new File(path));
     }
