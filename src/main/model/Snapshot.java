@@ -21,17 +21,17 @@ public class Snapshot {
 
     // EFFECTS: Returns the file path of this snapshot.
     public String getFilePath() {
-        return this.filePath;  // stub
+        return this.filePath;
     }
 
     // EFFECTS: Returns the hash of this snapshot.
     public String getHash() {
-        return this.hash;  // stub
+        return this.hash;
     }
 
     // EFFECTS: Returns the last modified time of the file in this snapshot.
     public long getLastModified() {
-        return this.lastModified;  // stub
+        return this.lastModified;
     }
 
     // EFFECTS: Returns a human-readable string representation of the last modified time.
