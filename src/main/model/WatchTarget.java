@@ -1,15 +1,13 @@
 package model;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
-
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 /**
  * Represents a specific file path or folder path to be monitored.
@@ -22,6 +20,10 @@ public class WatchTarget {
     // REQUIRES: path is not null
     // EFFECTS: Initializes a watch target with the given path and an empty history.
     public WatchTarget(String path) throws Exception {
+        File file = new File(path);
+        if (!file.exists()) {
+            throw new IOException("File or directory not found: " + path);
+        }
         this.path = path;
         this.baseline = new ArrayList<Snapshot>();
         this.takeSnapshot();
@@ -44,43 +46,42 @@ public class WatchTarget {
         File file = new File(this.path);
         long lastModified = file.lastModified();
         String hash = computeHash(this.path);
-        
         Snapshot snapshot = new Snapshot(this.path, hash, lastModified);
         this.baseline.add(snapshot);
         return snapshot;
     }
 
     // EFFECTS: Compares the current state of files in the path against the baseline
-    //          and returns a list of strings describing any changes (added, deleted, modified).
-    //          Returns an empty list if no changes are detected.
+    //          and returns a list of strings describing any changes (deleted, modified).
     public List<String> checkIntegrity() throws Exception {
         List<String> report = new ArrayList<>();
-        if (baseline.isEmpty()) {
-            return report;
+
+        File file = new File(this.path);
+        if (file.exists()) {
+            takeSnapshot();
         }
 
+        for (int i = 0; i < baseline.size() - 1; i++) {
+            Snapshot oldSnapshot = baseline.get(i);
+            Snapshot newSnapshot = baseline.get(i + 1);
+            if (!oldSnapshot.getHash().equals(newSnapshot.getHash())) {
+                report.add("Modified between " + oldSnapshot.getReadableLastModified()
+                        + " and " + newSnapshot.getReadableLastModified());
+            }
+        }
         File newFile = new File(this.path);
         if (!newFile.exists()) {
-            report.add("Deleted: " + this.path);
-            return report;
-        }
-
-        String lastHash = baseline.get(baseline.size() - 1).getHash();
-        String newHash = computeHash(this.path);
-        if (!newHash.equals(lastHash)) {
-            report.add("Modified: " + this.path);
+            report.add("Deleted after " + baseline.get(baseline.size() - 1).getReadableLastModified());
         }
         return report;
     }
 
     /* --- PRIVATE HELPER METHODS --- */
 
+    // REQUIRES: path exists and is either a file or directory
     // EFFECTS: Computes hash for either file or directory.
     private String computeHash(String path) throws Exception {
         File file = new File(path);
-        if (!file.exists()) {
-            return "";
-        }
         if (file.isDirectory()) {
             return computeDirectoryHash(file);
         } else {
@@ -103,7 +104,6 @@ public class WatchTarget {
         if (children == null) return "";
         
         Arrays.sort(children, Comparator.comparing(File::getName));
-        
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         for (File child : children) {
             String childHash = computeHash(child.getPath());  // Trust Natural Recursion!
@@ -116,7 +116,7 @@ public class WatchTarget {
     // EFFECTS: Converts byte array to hex string
     private String toHex(byte[] hash) {
         char[] hexChars = {'0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'};
-        char[] hexResult = new char[hash.length * 2 + 5];
+        char[] hexResult = new char[hash.length * 2];
         for (int i = 0; i < hash.length; i++) {
             int v = hash[i] & 0xFF;
             hexResult[i * 2] = hexChars[v >>> 4];

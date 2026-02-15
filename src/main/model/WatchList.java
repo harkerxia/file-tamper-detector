@@ -16,9 +16,11 @@ public class WatchList {
 
     // REQUIRES: watchTarget is not null
     // MODIFIES: this
-    // EFFECTS: Adds a watch target to the watch list.
+    // EFFECTS: Adds a watch target to the watch list if it is not already present.
     public void addWatchTarget(WatchTarget watchTarget) {
-        watchList.add(watchTarget);
+        if (!watchList.contains(watchTarget)) {
+            watchList.add(watchTarget);
+        }
     }
 
     // REQUIRES: watchList contains watchTarget
