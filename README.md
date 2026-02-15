@@ -1,5 +1,15 @@
 # File Tamper Detector
 
+## Quick Start Guide (Windows & macOS)
+
+1. **Compile & Run:** Open terminal in your `main` folder and run:
+   ```bash
+   javac model/*.java ui/*.java
+   java ui.Main
+2. **Input Path:**
+   * **Windows:** Copy & paste full path from File Explorer (e.g., `C:\Users\Name\Desktop\Target`).
+   * **macOS:** Drag and drop the file/folder into the terminal to auto-fill the path (e.g., `/Users/Name/Desktop/Target`).
+
 ## Project Questions
 
 ### What will the application do?
