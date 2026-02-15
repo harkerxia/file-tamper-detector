@@ -4,12 +4,13 @@ import java.util.Date;
 
 /**
  * Represents a snapshot of a file at a specific point of time.
- * Includes the file path, cryptographic hash, and last modified timestamp.
+ * Includes the file path, cryptographic hash, last modified timestamp, and creation time.
  */
 public class Snapshot {
     private String filePath;
     private String hash;
     private long lastModified;
+    private long createTime;
 
     // REQUIRES: filePath and hash are not null
     // EFFECTS: Initializes a snapshot with the given file path, hash, and last modified time.
@@ -17,6 +18,7 @@ public class Snapshot {
         this.filePath = filePath;
         this.hash = hash;
         this.lastModified = lastModified;
+        this.createTime = System.currentTimeMillis();
     }
 
     // EFFECTS: Returns the file path of this snapshot.
@@ -32,6 +34,11 @@ public class Snapshot {
     // EFFECTS: Returns the last modified time of the file in this snapshot.
     public long getLastModified() {
         return this.lastModified;
+    }
+
+    // EFFECTS: Returns the time when this snapshot was taken.
+    public long getCreateTime() {
+        return this.createTime;
     }
 
     // EFFECTS: Returns a human-readable string representation of the last modified time.

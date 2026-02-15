@@ -5,14 +5,14 @@ import java.util.List;
 
 /**
  * Represents a specific file path or folder path to be monitored.
- * Stores a baseline snapshot of the files to compare for integrity checks.
+ * Maintains a history baseline of all snapshots taken over time.
  */
 public class WatchTarget {
     private String path;
     private List<Snapshot> baseline;
 
     // REQUIRES: path is not null
-    // EFFECTS: Initializes a watch target with the given path.
+    // EFFECTS: Initializes a watch target with the given path and an empty history.
     public WatchTarget(String path) {
         this.path = path;  // stub
         this.baseline = new ArrayList<Snapshot>();  // stub
@@ -31,7 +31,7 @@ public class WatchTarget {
     // MODIFIES: this
     // EFFECTS: Takes a snapshot of the current state of the files at the watch target and updates the baseline.
     public Snapshot takeSnapshot() {
-        // stub
+        return null;  // stub
     }
 
     // EFFECTS: Compares the current state of files in the path against the baseline

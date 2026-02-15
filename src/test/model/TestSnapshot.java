@@ -43,6 +43,16 @@ public class TestSnapshot {
     }
 
     @Test
+    void testGetCreateTime() {
+        long before = System.currentTimeMillis();
+        snapshotA = new Snapshot("file1.txt", "hash1", timestamp);
+        snapshotB = new Snapshot("file2.txt", "hash2", timestamp + 1000);
+        long after = System.currentTimeMillis();
+        assertTrue(snapshotA.getCreateTime() >= before && snapshotA.getCreateTime() <= after);
+        assertTrue(snapshotB.getCreateTime() >= before && snapshotB.getCreateTime() <= after);
+    }
+
+    @Test
     void testGetReadableLastModified() {
         assertEquals(new Date(timestamp).toString(), snapshotA.getReadableLastModified());
         assertEquals(new Date(timestamp + 1000).toString(), snapshotB.getReadableLastModified());
