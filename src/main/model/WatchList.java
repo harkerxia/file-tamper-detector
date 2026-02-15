@@ -21,7 +21,7 @@ public class WatchList {
         watchList.add(watchTarget);
     }
 
-    // REQUIRES: watchTarget is not null
+    // REQUIRES: watchList contains watchTarget
     // MODIFIES: this
     // EFFECTS: Removes a watch target from the watch list.
     public void removeWatchTarget(WatchTarget watchTarget) {

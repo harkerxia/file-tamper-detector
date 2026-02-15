@@ -20,5 +20,5 @@ This project interests me because:
 - As a user, I want to be able to add a new watch target (a folder or file path) to my watch list so that I can track the integrity of an arbitrary number of locations.  
 - As a user, I want to be able to remove a watch target from my watch list so that I can stop monitoring locations I am no longer interested in.  
 - As a user, I want to be able to view the list of watch targets in my watch list so that I can confirm what locations are currently being tracked.  
-- As a user, I want to be able to create a baseline snapshot for a selected watch target (including file metadata and hashes) so that I have a trusted reference state to compare against later.  
-- As a user, I want to be able to run an integrity check for a selected watch target against its baseline snapshot so that I can detect files that were added, deleted, or modified.  
+- As a user, I want to be able to create a baseline snapshot for my watch list (including file metadata and hashes) so that I have a trusted reference state to compare against later.  
+- As a user, I want to be able to run an integrity check for my watch list against its baseline snapshot so that I can detect files that were added, deleted, or modified.  
