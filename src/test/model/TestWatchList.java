@@ -1,5 +1,6 @@
 package model;
 
+import java.util.List;
 import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -12,19 +13,19 @@ public class TestWatchList {
     private WatchTarget watchTargetB;
 
     @BeforeEach
-    void runBefore() {
+    void runBefore() throws Exception {
         watchList = new WatchList();
         watchTargetA = new WatchTarget("file1.txt");
         watchTargetB = new WatchTarget("file2.txt");
     }
 
     @Test
-    void testConstructor() {
+    void testConstructor() throws Exception {
         assertTrue(watchList.getWatchList().isEmpty());
     }
     
     @Test
-    void testAddWatchTarget() {
+    void testAddWatchTarget() throws Exception {
         assertFalse(watchList.getWatchList().contains(watchTargetA));
         assertFalse(watchList.getWatchList().contains(watchTargetB));
 
@@ -36,7 +37,7 @@ public class TestWatchList {
     }
     
     @Test
-    void testRemoveWatchTarget() {
+    void testRemoveWatchTarget() throws Exception {
         watchList.addWatchTarget(watchTargetA);
         watchList.addWatchTarget(watchTargetB);
         assertTrue(watchList.getWatchList().contains(watchTargetA));
@@ -50,7 +51,7 @@ public class TestWatchList {
     }
 
     @Test
-    void testGetWatchList() {
+    void testGetWatchList() throws Exception {
         List<WatchTarget> watchTargets = new ArrayList<>();
         watchList.addWatchTarget(watchTargetA);
         watchTargets.add(watchTargetA);
