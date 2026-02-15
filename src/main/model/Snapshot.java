@@ -7,7 +7,7 @@ import java.util.Date;
  * Includes the file path, cryptographic hash, last modified timestamp, and creation time.
  */
 public class Snapshot {
-    private String filePath;
+    private String path;
     private String hash;
     private long lastModified;
     private long createTime;
@@ -15,15 +15,15 @@ public class Snapshot {
     // REQUIRES: filePath and hash are not null
     // EFFECTS: Initializes a snapshot with the given file path, hash, and last modified time.
     public Snapshot(String filePath, String hash, long lastModified) {
-        this.filePath = filePath;
+        this.path = filePath;
         this.hash = hash;
         this.lastModified = lastModified;
         this.createTime = System.currentTimeMillis();
     }
 
     // EFFECTS: Returns the file path of this snapshot.
-    public String getFilePath() {
-        return this.filePath;
+    public String getPath() {
+        return this.path;
     }
 
     // EFFECTS: Returns the hash of this snapshot.
@@ -49,6 +49,6 @@ public class Snapshot {
     // EFFECTS: Returns a string representation of the snapshot for debugging/display.
     @Override
     public String toString() {
-        return "Snapshot{path=\"" + filePath + "\", hash=\"" + hash + "\", time=" + lastModified + "}";
+        return "Snapshot{path=\"" + path + "\", hash=\"" + hash + "\", time=" + lastModified + "}";
     }
 }

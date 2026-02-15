@@ -26,8 +26,8 @@ public class TestSnapshot {
     
     @Test
     void testGetFilePath() {
-        assertEquals("file1.txt", snapshotA.getFilePath());
-        assertEquals("file2.txt", snapshotB.getFilePath());
+        assertEquals("file1.txt", snapshotA.getPath());
+        assertEquals("file2.txt", snapshotB.getPath());
     }
 
     @Test   
@@ -47,6 +47,7 @@ public class TestSnapshot {
         long before = System.currentTimeMillis();
         snapshotA = new Snapshot("file1.txt", "hash1", timestamp);
         snapshotB = new Snapshot("file2.txt", "hash2", timestamp + 1000);
+        
         long after = System.currentTimeMillis();
         assertTrue(snapshotA.getCreateTime() >= before && snapshotA.getCreateTime() <= after);
         assertTrue(snapshotB.getCreateTime() >= before && snapshotB.getCreateTime() <= after);
