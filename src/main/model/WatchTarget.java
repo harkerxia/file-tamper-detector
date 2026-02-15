@@ -1,12 +1,13 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
-import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 
@@ -20,42 +21,107 @@ public class WatchTarget {
 
     // REQUIRES: path is not null
     // EFFECTS: Initializes a watch target with the given path and an empty history.
-    public WatchTarget(String path) {
-        this.path = path;  // stub
-        this.baseline = new ArrayList<Snapshot>();  // stub
-        this.takeSnapshot();  // stub
-     }
+    public WatchTarget(String path) throws Exception {
+        this.path = path;
+        this.baseline = new ArrayList<Snapshot>();
+        this.takeSnapshot();
+    }
 
     // EFFECTS: Returns the file or folder path of this watch target.
     public String getPath() {
-        return this.path;  // stub
+        return this.path;
     }
 
     // EFFECTS: Returns the baseline snapshots of this watch target.
     public List<Snapshot> getBaseline() {
-        return new ArrayList<>(baseline);  // stub
+        return new ArrayList<>(baseline);
     }
 
     // MODIFIES: this
-    // EFFECTS: Takes a snapshot of the current state of the files at the watch target,
-    //          adds it to the baseline, and returns the new snapshot.
-    public Snapshot takeSnapshot() {
-        Snapshot snapshot = new Snapshot(path, computeFileHash(path), System.currentTimeMillis());  // stub
-        baseline.add(snapshot);  // stub
-        return snapshot;  // stub
-    }
-
-    // REQUIRES: filePath is a valid path to a file that can be read.
-    // EFFECTS: Computes the SHA-256 hash of the file at the given path.
-    private String computeFileHash(String filePath) {
-        return "Hash";  // stub
+    // EFFECTS: Takes a snapshot of the current state of the files for the watchTarget,
+    //          adds it to the baseline, and returns the snapshot took.
+    public Snapshot takeSnapshot() throws Exception {
+        File file = new File(this.path);
+        long lastModified = file.lastModified();
+        String hash = computeHash(this.path);
+        
+        Snapshot snapshot = new Snapshot(this.path, hash, lastModified);
+        this.baseline.add(snapshot);
+        return snapshot;
     }
 
     // EFFECTS: Compares the current state of files in the path against the baseline
     //          and returns a list of strings describing any changes (added, deleted, modified).
     //          Returns an empty list if no changes are detected.
-    public List<String> checkIntegrity() {
-        List<String> report = new ArrayList<String>();  // stub
-        return report;  // stub
+    public List<String> checkIntegrity() throws Exception {
+        List<String> report = new ArrayList<>();
+        if (baseline.isEmpty()) {
+            return report;
+        }
+
+        File newFile = new File(this.path);
+        if (!newFile.exists()) {
+            report.add("Deleted: " + this.path);
+            return report;
+        }
+
+        String lastHash = baseline.get(baseline.size() - 1).getHash();
+        String newHash = computeHash(this.path);
+        if (!newHash.equals(lastHash)) {
+            report.add("Modified: " + this.path);
+        }
+        return report;
+    }
+
+    /* --- PRIVATE HELPER METHODS --- */
+
+    // EFFECTS: Computes hash for either file or directory.
+    private String computeHash(String path) throws Exception {
+        File file = new File(path);
+        if (!file.exists()) {
+            return "";
+        }
+        if (file.isDirectory()) {
+            return computeDirectoryHash(file);
+        } else {
+            return computeFileHash(file);
+        }
+    }
+
+    // REQUIRES: file exists and is a file
+    // EFFECTS: Returns SHA-256 hash of file content.
+    private String computeFileHash(File file) throws Exception {
+        byte[] content = Files.readAllBytes(file.toPath());
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        return toHex(digest.digest(content));
+    }
+
+    // REQUIRES: dir exists and is a directory
+    // EFFECTS: Returns SHA-256 hash of directory structure and contents.
+    private String computeDirectoryHash(File dir) throws Exception {
+        File[] children = dir.listFiles();
+        if (children == null) return "";
+        
+        Arrays.sort(children, Comparator.comparing(File::getName));
+        
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        for (File child : children) {
+            String childHash = computeHash(child.getPath());  // Trust Natural Recursion!
+            digest.update(child.getName().getBytes());
+            digest.update(childHash.getBytes());
+        }
+        return toHex(digest.digest());
+    }
+
+    // EFFECTS: Converts byte array to hex string
+    private String toHex(byte[] hash) {
+        char[] hexChars = {'0','1','2','3','4','5','6','7','8','9','a','b','c','d','e','f'};
+        char[] hexResult = new char[hash.length * 2 + 5];
+        for (int i = 0; i < hash.length; i++) {
+            int v = hash[i] & 0xFF;
+            hexResult[i * 2] = hexChars[v >>> 4];
+            hexResult[i * 2 + 1] = hexChars[v & 0x0F];
+        }
+        return new String(hexResult);
     }
 }
