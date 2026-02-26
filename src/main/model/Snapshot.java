@@ -2,11 +2,15 @@ package model;
 
 import java.util.Date;
 
+import org.json.JSONObject;
+
+import persistence.Storable;
+
 /**
  * Represents a snapshot of a file at a specific point of time.
  * Includes the file path, cryptographic hash, last modified timestamp, and creation time.
  */
-public class Snapshot {
+public class Snapshot implements Storable {
     private String path;
     private String hash;
     private long lastModified;
@@ -19,6 +23,15 @@ public class Snapshot {
         this.hash = hash;
         this.lastModified = lastModified;
         this.createTime = System.currentTimeMillis();
+    }
+
+    // REQUIRES: filePath and hash are not null
+    // EFFECTS: Initializes a snapshot from JSON data and retains original createTime
+    public Snapshot(String filePath, String hash, long lastModified, long createTime) {
+        this.path = filePath;
+        this.hash = hash;
+        this.lastModified = lastModified;
+        this.createTime = createTime;
     }
 
     // EFFECTS: Returns the file path of this snapshot.
@@ -50,5 +63,15 @@ public class Snapshot {
     @Override
     public String toString() {
         return "Snapshot{path=\"" + path + "\", hash=\"" + hash + "\", time=" + lastModified + "}";
+    }
+
+    @Override
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("path", path);
+        json.put("hash", hash);
+        json.put("lastModified", lastModified);
+        json.put("createTime", createTime);
+        return json;
     }
 }

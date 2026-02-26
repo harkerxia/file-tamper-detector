@@ -3,10 +3,15 @@ package model;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import persistence.Storable;
+
 /**
  * Represents a list of watch targets to be monitored.
  */
-public class WatchList {
+public class WatchList implements Storable {
     private List<WatchTarget> watchList;
 
     // EFFECTS: Initializes an empty watch list.
@@ -33,5 +38,18 @@ public class WatchList {
     // EFFECTS: Returns a list of all watch targets in the watch list.
     public List<WatchTarget> getWatchList() {
         return new ArrayList<>(watchList);
+    }
+
+    @Override
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        JSONArray jsonArray = new JSONArray();
+        
+        for (WatchTarget target : watchList) {
+            jsonArray.put(target.toJson()); 
+        }
+        
+        json.put("targets", jsonArray);
+        return json;
     }
 }

@@ -9,11 +9,16 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import persistence.Storable;
+
 /**
  * Represents a specific file path or folder path to be monitored.
  * Maintains a history baseline of all snapshots taken over time.
  */
-public class WatchTarget {
+public class WatchTarget implements Storable {
     private String path;
     private List<Snapshot> baseline;
 
@@ -27,6 +32,12 @@ public class WatchTarget {
         this.path = path;
         this.baseline = new ArrayList<Snapshot>();
         this.takeSnapshot();
+    }
+
+    // MODIFIES: this
+    // EFFECTS: Adds an existing snapshot to the baseline
+    public void addRestoredSnapshot(Snapshot snapshot) {
+        this.baseline.add(snapshot);
     }
 
     // EFFECTS: Returns the file or folder path of this watch target.
@@ -74,6 +85,18 @@ public class WatchTarget {
             report.add("Deleted after " + baseline.get(baseline.size() - 1).getReadableLastModified());
         }
         return report;
+    }
+
+    @Override
+    public JSONObject toJson() {
+        JSONObject json = new JSONObject();
+        json.put("path", this.path);
+        JSONArray jsonArray = new JSONArray();
+        for (Snapshot snapshot : baseline) {
+            jsonArray.put(snapshot.toJson());
+        }
+        json.put("baseline", jsonArray);
+        return json;
     }
 
     /* --- PRIVATE HELPER METHODS --- */
