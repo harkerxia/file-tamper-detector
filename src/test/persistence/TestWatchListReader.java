@@ -2,9 +2,9 @@ package persistence;
 
 import model.WatchList;
 import model.WatchTarget;
-import persistence.WatchListReader;
 import model.Snapshot;
 import org.junit.jupiter.api.Test;
+import persistence.WatchListReader;
 
 import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 

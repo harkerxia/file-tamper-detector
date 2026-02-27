@@ -34,6 +34,14 @@ public class WatchTarget implements Storable {
         this.takeSnapshot();
     }
 
+    // REQUIRES: path is not null
+    // EFFECTS: Initializes a watch target with the given path and an empty history if not restoring,
+    // otherwise initializes with the given path and an empty history.
+    public WatchTarget(String path, boolean isRestoring) {
+        this.path = path;
+        this.baseline = new ArrayList<Snapshot>();
+    }
+
     // MODIFIES: this
     // EFFECTS: Adds an existing snapshot to the baseline
     public void addRestoredSnapshot(Snapshot snapshot) {
