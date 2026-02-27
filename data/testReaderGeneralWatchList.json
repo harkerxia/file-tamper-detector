@@ -1,0 +1,32 @@
+{
+  "targets": [
+    {
+      "path": "./data/path1.txt",
+      "baseline": [
+        {
+          "path": "./data/path1.txt",
+          "hash": "hash1",
+          "lastModified": 100,
+          "createTime": 200
+        }
+      ]
+    },
+    {
+      "path": "./data/path2.txt",
+      "baseline": [
+        {
+          "path": "./data/path2.txt",
+          "hash": "hash2",
+          "lastModified": 300,
+          "createTime": 400
+        },
+        {
+          "path": "./data/path2.txt",
+          "hash": "hash3",
+          "lastModified": 400,
+          "createTime": 500
+        }
+      ]
+    }
+  ]
+}
