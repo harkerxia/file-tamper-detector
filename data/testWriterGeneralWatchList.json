@@ -1,0 +1,28 @@
+{"targets": [
+    {
+        "path": "./data/fake1.txt",
+        "baseline": [{
+            "path": "./data/fake1.txt",
+            "createTime": 200,
+            "lastModified": 100,
+            "hash": "hash1"
+        }]
+    },
+    {
+        "path": "./data/fake2.txt",
+        "baseline": [
+            {
+                "path": "./data/fake2.txt",
+                "createTime": 400,
+                "lastModified": 300,
+                "hash": "hash2"
+            },
+            {
+                "path": "./data/fake2.txt",
+                "createTime": 500,
+                "lastModified": 400,
+                "hash": "hash3"
+            }
+        ]
+    }
+]}

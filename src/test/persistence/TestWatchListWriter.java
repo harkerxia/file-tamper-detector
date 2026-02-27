@@ -39,7 +39,7 @@ class TestWatchListWriter extends TestJson {
 
             WatchListReader reader = new WatchListReader("./data/testWriterEmptyWatchList.json");
             watchList = reader.read();
-            assertEquals(0, watchList.getWatchTargets().size());
+            assertEquals(0, watchList.getWatchList().size());
         } catch (IOException e) {
             fail("Exception should not have been thrown");
         }
