@@ -92,14 +92,14 @@ public class FileTamperDetector {
     // EFFECTS: loads the watch list from a JSON file, replacing the current watch list in memory.
     //          Prompts the user to save first if the current watch list is not empty.
     private void loadWatchList() {
-        String path = getPathFromUser("load");
-
         if (!watchList.getWatchList().isEmpty()) {
             System.out.println("\n[WARNING]: Loading a new file will overwrite your current targets!");
             if (selectHelper("Do you want to save your current watch list first? (y/n): ")) {
                 saveWatchList();
             }
         }
+        
+        String path = getPathFromUser("load");
 
         try {
             WatchListReader reader = new WatchListReader(path);
