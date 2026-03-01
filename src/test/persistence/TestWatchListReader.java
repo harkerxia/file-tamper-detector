@@ -18,7 +18,6 @@ import static org.junit.jupiter.api.Assertions.*;
 // JsonSerializationDemo provided by UBC CPSC 210.
 @ExcludeFromJacocoGeneratedReport
 class TestWatchListReader extends TestJson {
-
     @Test
     void testReaderNonExistentFile() {
         WatchListReader reader = new WatchListReader("./data/noSuchFile.json");

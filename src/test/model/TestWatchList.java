@@ -10,6 +10,9 @@ import java.io.PrintWriter;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
+
+@ExcludeFromJacocoGeneratedReport
 public class TestWatchList {
     private WatchList watchList;
     private WatchTarget watchTargetA;

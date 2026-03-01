@@ -3,16 +3,20 @@ package ui;
 import java.io.IOException;
 import java.util.List;
 import java.util.Scanner;
+
+import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 import model.WatchList;
 import model.WatchTarget;
 import persistence.WatchListReader;
 import persistence.WatchListWriter;
+
 
 /**
  * Represents the main console-based user interface for the File Tamper Detector application.
  * Handles user input, displays menus, and delegates actions to the underlying model
  * and persistence layers to manage and monitor file integrity.
  */
+@ExcludeFromJacocoGeneratedReport
 public class FileTamperDetector {
     private WatchList watchList;
     private Scanner scanner;
