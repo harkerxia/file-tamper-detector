@@ -210,10 +210,18 @@ public class FileTamperDetector {
             return;
         }
 
+        int count = 0;
         for (WatchTarget target : targets) {
-            target.takeSnapshot();
+            try {
+                target.takeSnapshot();
+                count++;
+            } catch (IOException e) {
+                System.out.println("[ERROR]: Cannot take snapshot for " + target.getPath() + ". File might not exist.");
+            } catch (Exception e) {
+                System.out.println("[ERROR]: " + e.getMessage());
+            }
         }
-        System.out.println("[OK] Baseline snapshot taken for all targets in the watch list.");
+        System.out.println("[OK] Baseline snapshot taken for " + count + " targets in the watch list.");
     }
 
     // MODIFIES: this
@@ -232,7 +240,6 @@ public class FileTamperDetector {
                 isAlert = true;
             }
         }
-        
         if (!isAlert) {
             System.out.println("[OK] No changes detected for targets in the watch list.");
         }

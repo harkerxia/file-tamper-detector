@@ -23,9 +23,12 @@ public class WatchList implements Storable {
     // MODIFIES: this
     // EFFECTS: Adds a watch target to the watch list if it is not already present.
     public void addWatchTarget(WatchTarget watchTarget) {
-        if (!watchList.contains(watchTarget)) {
-            watchList.add(watchTarget);
+        for (WatchTarget existingTarget : this.watchList) {
+            if (existingTarget.getPath().equals(watchTarget.getPath())) {
+                return;
+            }
         }
+        this.watchList.add(watchTarget);
     }
 
     // REQUIRES: watchList contains watchTarget
