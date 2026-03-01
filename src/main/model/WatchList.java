@@ -39,16 +39,14 @@ public class WatchList implements Storable {
     public List<WatchTarget> getWatchList() {
         return new ArrayList<>(watchList);
     }
-
+    
     @Override
     public JSONObject toJson() {
         JSONObject json = new JSONObject();
         JSONArray jsonArray = new JSONArray();
-        
         for (WatchTarget target : watchList) {
             jsonArray.put(target.toJson()); 
         }
-        
         json.put("targets", jsonArray);
         return json;
     }
