@@ -23,7 +23,7 @@ class TestWatchListReader extends TestJson {
     void testReaderNonExistentFile() {
         WatchListReader reader = new WatchListReader("./data/noSuchFile.json");
         try {
-            WatchList wl = reader.read();
+            reader.read();
             fail("IOException expected");
         } catch (IOException e) {
             // pass

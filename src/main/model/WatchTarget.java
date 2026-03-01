@@ -88,6 +88,7 @@ public class WatchTarget implements Storable {
                         + " and " + newSnapshot.getReadableLastModified());
             }
         }
+        
         File newFile = new File(this.path);
         if (!newFile.exists()) {
             report.add("Deleted after " + baseline.get(baseline.size() - 1).getReadableLastModified());

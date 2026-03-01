@@ -33,4 +33,4 @@ This project interests me because:
 - As a user, I want to be able to create a baseline snapshot for my watch list (including file metadata and hashes) so that I have a trusted reference state to compare against later.  
 - As a user, I want to be able to run an integrity check for my watch list against its baseline snapshot so that I can detect files that were modified.  
 - As a user, when I select the quit option from the application menu, I want to be reminded to save my watch list (including all targets and baseline snapshots) to file and have the option to do so or not.
-- As a user, when I start the application, I want to be given the option to load my watch list from file and resume my file integrity monitoring exactly where I left off.
+- As a user, I want to be given the option to load my watch list from file and resume my file integrity monitoring exactly where I left off.
