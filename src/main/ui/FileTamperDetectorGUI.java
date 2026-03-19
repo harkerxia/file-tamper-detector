@@ -200,8 +200,7 @@ public class FileTamperDetectorGUI extends JFrame {
     // MODIFIES: this
     // EFFECTS: appends a message to the bottom log area
     private void printLog(String message) {
-        logArea.append(message + "\n");
-        logArea.setCaretPosition(logArea.getDocument().getLength());
+        
     }
 
     // MODIFIES: this
