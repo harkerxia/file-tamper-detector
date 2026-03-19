@@ -34,3 +34,12 @@ This project interests me because:
 - As a user, I want to be able to run an integrity check for my watch list against its baseline snapshot so that I can detect files that were modified.  
 - As a user, when I select the quit option from the application menu, I want to be reminded to save my watch list to file and have the option to do so or not.  
 - As a user, I want to be given the option to load my watch list from file and resume my file integrity monitoring exactly where I left off.  
+
+# Instructions for End User
+
+- You can view the panel that displays the watch targets that have already been added to the watch list by viewing the main window upon application startup; the targets are displayed continuously in the central list panel.  
+- You can generate the first required action related to the user story "adding multiple watch targets to a watch list" by clicking the "Add Target" button and selecting a file or folder path to monitor.  
+- You can generate the second required action related to the user story "adding multiple watch targets to a watch list" by selecting an existing target from the central list panel and clicking the "Remove Target" button to delete it from the list.  
+- You can locate my visual component by running the application; a custom splash screen image (Application Logo) will be displayed for 3 seconds before the main window opens.  
+- You can save the state of my application by clicking the "Save Watch List" button in the menu bar, or by clicking "Yes" when prompted by the popup dialog upon closing the application window.  
+- You can reload the state of my application by clicking the "Load Watch List" button in the menu bar.  
