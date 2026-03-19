@@ -200,79 +200,267 @@ public class FileTamperDetectorGUI extends JFrame {
     // MODIFIES: this
     // EFFECTS: appends a message to the bottom log area
     private void printLog(String message) {
-        
+        logArea.append(message + "\n");
+        logArea.setCaretPosition(logArea.getDocument().getLength());
     }
 
     // MODIFIES: this
     // EFFECTS: toggles selection of all items in the list
     private void toggleSelectAll() {
-        
+        if (targetList.getSelectedIndices().length == listModel.getSize()) {
+            targetList.clearSelection();
+        } else {
+            int end = listModel.getSize() - 1;
+            if (end >= 0) {
+                targetList.setSelectionInterval(0, end);
+            }
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: opens file browser, adds selected file/folder to model and GUI list
     private void addTarget() {
+        JFileChooser chooser = new JFileChooser();
+        chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
+        int returnVal = chooser.showOpenDialog(this);
         
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            File file = chooser.getSelectedFile();
+            String path = file.getAbsolutePath();
+            if (listModel.contains(path)) {
+                printLog("[WARNING] Target already exists: " + path);
+                return;
+            }
+            try {
+                WatchTarget target = new WatchTarget(path);
+                watchList.addWatchTarget(target);
+                listModel.addElement(path);
+                printLog("[OK] Successfully added: " + path);
+            } catch (Exception e) {
+                printLog("[ERROR] Failed to add: " + e.getMessage());
+            }
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: removes selected targets from the model and GUI list
     private void removeTarget() {
-        
+        List<String> selectedPaths = targetList.getSelectedValuesList();
+        if (selectedPaths.isEmpty()) {
+            printLog("[WARNING] No targets selected for removal.");
+            return;
+        }
+        for (String path : selectedPaths) {
+            try {
+                WatchTarget targetToRemove = null;
+                for (WatchTarget t : watchList.getWatchList()) {
+                    if (t.getPath().equals(path)) {
+                        targetToRemove = t;
+                        break;
+                    }
+                }
+                if (targetToRemove != null) {
+                    watchList.removeWatchTarget(targetToRemove);
+                    listModel.removeElement(path);
+                    printLog("[OK] Successfully Removed: " + path);
+                }
+            } catch (Exception e) {
+                printLog("[ERROR] Could not remove " + path);
+            }
+        }
     }
 
     // EFFECTS: takes a new snapshot for selected targets to reset their baseline
     private void verifySelectedTargets() {
-        
+        List<String> selectedPaths = targetList.getSelectedValuesList();
+        if (selectedPaths.isEmpty()) {
+            JOptionPane.showMessageDialog(this, 
+                    "Please select targets from the list to verify/reset.", 
+                    "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        for (String path : selectedPaths) {
+            resetBaselineForPath(path);
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: helper to find target by path and take a new snapshot
     private void resetBaselineForPath(String path) {
-        
+        try {
+            WatchTarget targetToReset = null;
+            for (WatchTarget t : watchList.getWatchList()) {
+                if (t.getPath().equals(path)) {
+                    targetToReset = t;
+                    break;
+                }
+            }
+            if (targetToReset != null) {
+                watchList.removeWatchTarget(targetToReset);
+                watchList.addWatchTarget(new WatchTarget(path));
+                printLog("[OK] Verified & Reset baseline for: " + path);
+            }
+        } catch (Exception e) {
+            printLog("[ERROR] Could not reset baseline for " + path);
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: takes a baseline snapshot for selected targets, or all if none selected
     private void takeSnapshot() {
+        if (watchList.getWatchList().isEmpty()) {
+            printLog("[WARNING] Watch list is empty. Nothing to snapshot.");
+            JOptionPane.showMessageDialog(this, "The watch list is currently empty.\nPlease add targets first.", 
+                    "Empty Watch List", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
         
+        List<String> selectedPaths = targetList.getSelectedValuesList();
+        boolean processAll = selectedPaths.isEmpty();
+        if (processAll) {
+            printLog("[INFO] No targets selected. Taking snapshot for ALL targets.");
+        } else {
+            printLog("[INFO] Taking snapshot for " + selectedPaths.size() + " selected targets.");
+        }
+
+        int count = 0;
+        for (WatchTarget target : watchList.getWatchList()) {
+            if (processAll || selectedPaths.contains(target.getPath())) {
+                try {
+                    target.takeSnapshot();
+                    count++;
+                } catch (Exception e) {
+                    printLog("[ERROR] Snapshot failed for " + target.getPath());
+                }
+            }
+        }
+        printLog("[OK] Baseline snapshot taken for " + count + " targets.");
     }
 
     // EFFECTS: checks integrity against snapshots and displays a summary pop-up
     private void checkIntegrity() {
+        if (watchList.getWatchList().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "The watch list is currently empty.\nPlease add targets first.", 
+                    "Empty Watch List", JOptionPane.INFORMATION_MESSAGE);
+            return;
+        }
+
+        List<String> selectedPaths = targetList.getSelectedValuesList();
+        boolean processAll = selectedPaths.isEmpty();
         
+        if (processAll) {
+            printLog("--- Running Integrity Check (ALL) ---");
+        } else {
+            printLog("--- Running Integrity Check (Selected " + selectedPaths.size() + " Files) ---");
+        }
+        
+        int[] stats = {0, 0, 0}; 
+        
+        for (WatchTarget target : watchList.getWatchList()) {
+            if (processAll || selectedPaths.contains(target.getPath())) {
+                stats[0]++;
+                processIntegrityTarget(target, stats);
+            }
+        }
+        
+        showIntegritySummary(stats);
     }
 
     // MODIFIES: stats
     // EFFECTS: helper method to process a single target and update statistics
     private void processIntegrityTarget(WatchTarget target, int[] stats) {
-        
+        try {
+            List<String> report = target.checkIntegrity();
+            if (!report.isEmpty()) {
+                printLog("[ALERT] Changes found in: " + target.getPath());
+                for (String issue : report) {
+                    printLog("    -> " + issue);
+                }
+                stats[1]++;
+                stats[2] += report.size();
+            }
+        } catch (Exception e) {
+            printLog("[ERROR] Failed to check integrity for " + target.getPath());
+        }
     }
 
     // EFFECTS: displays a summary pop-up after integrity check
     private void showIntegritySummary(int[] stats) {
+        String message = String.format("Integrity Check Complete!\n\n" +
+                "Total files checked: %d\nFiles modified: %d\nTotal modifications found: %d", 
+                stats[0], stats[1], stats[2]);
         
+        int messageType = (stats[1] > 0) ? JOptionPane.WARNING_MESSAGE : JOptionPane.INFORMATION_MESSAGE;
+        
+        if (stats[1] == 0) {
+            printLog("[OK] No changes detected. All files are secure.");
+        }
+        
+        JOptionPane.showMessageDialog(this, message, "Integrity Check Summary", messageType);
     }
 
     // EFFECTS: saves current watch list to JSON by opening file browser to choose save location
     private void saveWatchList() {
+        JFileChooser chooser = new JFileChooser(new java.io.File("."));
+        chooser.setDialogTitle("Save Watch List As...");
+        int userSelection = chooser.showSaveDialog(this);
         
+        if (userSelection == JFileChooser.APPROVE_OPTION) {
+            String path = chooser.getSelectedFile().getAbsolutePath();
+            if (!path.toLowerCase().endsWith(".json")) {
+                path += ".json";
+            }
+            executeSave(path);
+        }
     }
 
     // EFFECTS: helper method that executes the actual file saving logic
     private void executeSave(String path) {
-        
+        try {
+            WatchListWriter writer = new WatchListWriter(path);
+            writer.open();
+            writer.write(this.watchList);
+            writer.close();
+            printLog("[OK] Saved watch list to " + path);
+            JOptionPane.showMessageDialog(this, "The watch list is successfully saved to " + path + ".", 
+                    "Watch List Saved", JOptionPane.INFORMATION_MESSAGE);
+        } catch (Exception e) {
+            printLog("[ERROR] Failed to save to " + path);
+            JOptionPane.showMessageDialog(this, "Failed to save the watch list to " + path + ".", 
+                    "Save Watch List", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: opens file browser to choose load location, then loads watch list from JSON and updates the GUI list
     private void loadWatchList() {
+        JFileChooser chooser = new JFileChooser(new java.io.File("."));
+        chooser.setDialogTitle("Open Watch List");
+        int returnVal = chooser.showOpenDialog(this);
         
+        if (returnVal == JFileChooser.APPROVE_OPTION) {
+            String path = chooser.getSelectedFile().getAbsolutePath();
+            try {
+                WatchListReader reader = new WatchListReader(path);
+                this.watchList = reader.read();
+                updateListModelAfterLoad();
+                printLog("[OK] Loaded watch list from " + path);
+                JOptionPane.showMessageDialog(this, "The watch list is successfully loaded from " + path + ".", 
+                    "Watch List Loaded", JOptionPane.INFORMATION_MESSAGE);
+            } catch (Exception e) {
+                printLog("[ERROR] Failed to load data from " + path);
+                JOptionPane.showMessageDialog(this, "Failed to load the watch list from " + path + ".", 
+                    "Load Watch List", JOptionPane.ERROR_MESSAGE);
+            }
+        }
     }
 
     // MODIFIES: this
     // EFFECTS: helper to update the UI list after loading
     private void updateListModelAfterLoad() {
-        
+        listModel.clear(); 
+        for (WatchTarget target : watchList.getWatchList()) {
+            listModel.addElement(target.getPath());
+        }
     }
 }
