@@ -28,6 +28,20 @@ public class FileTamperDetectorGUI extends JFrame {
         watchList = new WatchList();
         
         showSplashScreen();
+        
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        setSize(1536, 864);
+        setLocationRelativeTo(null);
+        setLayout(new BorderLayout());
+        setIconImage(new ImageIcon("./assets/ui_icon.png").getImage());
+
+        initMenu();
+        initCenterPanel();
+        initBottomPanel();
+        initRightPanel();
+        initWindowListener();
+
+        setVisible(true);
     }
 
     // EFFECTS: displays a splash screen with logo, text, and a progress bar
@@ -81,5 +95,34 @@ public class FileTamperDetectorGUI extends JFrame {
             e.printStackTrace();
         }
         splash.dispose();
+    }
+
+    // MODIFIES: this
+    // EFFECTS: sets up the top menu bar for saving and loading
+    private void initMenu() {
+        
+    }
+
+    // MODIFIES: this
+    // EFFECTS: sets up the central list panel to display watch targets and selection button
+    private void initCenterPanel() {
+        
+    }
+
+    // MODIFIES: this
+    // EFFECTS: sets up the bottom text area for console-like logs
+    private void initBottomPanel() {
+        
+    }
+
+    // MODIFIES: this
+    // EFFECTS: sets up the right panel with control buttons
+    private void initRightPanel() {
+        
+    }
+
+    // EFFECTS: sets up the window closing event to prompt for save
+    private void initWindowListener() {
+        
     }
 }
