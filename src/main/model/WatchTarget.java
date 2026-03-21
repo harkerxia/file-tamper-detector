@@ -133,9 +133,6 @@ public class WatchTarget implements Storable {
     // EFFECTS: Returns SHA-256 hash of directory structure and contents.
     private String computeDirectoryHash(File dir) throws Exception {
         File[] children = dir.listFiles();
-        if (children == null) {
-            return "";
-        }
         
         Arrays.sort(children, Comparator.comparing(File::getName));
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
@@ -144,6 +141,7 @@ public class WatchTarget implements Storable {
             digest.update(child.getName().getBytes());
             digest.update(childHash.getBytes());
         }
+
         return toHex(digest.digest());
     }
 

@@ -131,10 +131,10 @@ public class TestWatchTarget {
     void testDirectoryHashAndIntegrity() throws Exception {
         String path = "test114514";
         String subPath = path + File.separator + "1919810";
-        
+
         new File(path).mkdir();
         new File(subPath).mkdir();
-        
+
         createFile(path + File.separator + "114514.txt", "hnhnhn...");
         createFile(subPath + File.separator + "1919810.txt", "aaaaaaaaa!!!");
 
@@ -150,7 +150,7 @@ public class TestWatchTarget {
 
     /* PRIVATE HELPER METHODS */
 
-    private void createFile(String path, String content) throws Exception{
+    private void createFile(String path, String content) throws Exception {
         PrintWriter writer = new PrintWriter(path, "UTF-8");
         writer.print(content);
         writer.close();

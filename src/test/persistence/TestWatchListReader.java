@@ -4,13 +4,11 @@ import model.WatchList;
 import model.WatchTarget;
 import model.Snapshot;
 import org.junit.jupiter.api.Test;
-import persistence.WatchListReader;
-
-import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 
 import java.io.IOException;
 import java.util.List;
 
+import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
 import static org.junit.jupiter.api.Assertions.*;
 
 // Represents a reader test that tests WatchList from JSON data stored in file

@@ -25,6 +25,7 @@ public class WatchListWriter {
         writer = new PrintWriter(new File(destination));
     }
 
+    // REQUIRES: watchList is not null
     // MODIFIES: this
     // EFFECTS: writes JSON representation of watchlist to file
     public void write(WatchList watchList) {

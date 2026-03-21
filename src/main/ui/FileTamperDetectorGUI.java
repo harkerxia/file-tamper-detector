@@ -16,7 +16,8 @@ import ca.ubc.cs.ExcludeFromJacocoGeneratedReport;
  * The Graphical User Interface for the File Tamper Detector application.
  */
 @ExcludeFromJacocoGeneratedReport
-public class FileTamperDetectorGUI extends JFrame {
+public class FileTamperDetectorGUI {
+    private JFrame frame;
     private WatchList watchList;
     private DefaultListModel<String> listModel;
     private JList<String> targetList;
@@ -25,24 +26,23 @@ public class FileTamperDetectorGUI extends JFrame {
 
     // EFFECTS: initializes the GUI, shows splash screen, and sets up main window
     public FileTamperDetectorGUI() {
-        super("File Tamper Detector - Developed by HarkerX");
+        frame = new JFrame("File Tamper Detector - Developed by HarkerX");
         watchList = new WatchList();
         
         showSplashScreen();
         
-        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
-        setSize(1536, 864);
-        setLocationRelativeTo(null);
-        setLayout(new BorderLayout());
-        setIconImage(new ImageIcon("./assets/ui_icon.png").getImage());
-
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        frame.setSize(1536, 864);
+        frame.setLocationRelativeTo(null);
+        frame.setLayout(new BorderLayout());
+        frame.setIconImage(new ImageIcon("./assets/ui_icon.png").getImage());
         initMenu();
         initCenterPanel();
         initBottomPanel();
         initRightPanel();
         initWindowListener();
 
-        setVisible(true);
+        frame.setVisible(true);
     }
 
     // EFFECTS: displays a splash screen with logo, text, and a progress bar
@@ -86,7 +86,7 @@ public class FileTamperDetectorGUI extends JFrame {
     // MODIFIES: progressBar
     // EFFECTS: animates the progress bar for a few seconds then closes the splash screen
     private void runSplashAnimation(JProgressBar progressBar, JWindow splash) {
-        Integer t = 2;
+        Integer t = 1;
         try {
             for (int i = 0; i <= 100; i++) {
                 progressBar.setValue(i);
@@ -117,7 +117,7 @@ public class FileTamperDetectorGUI extends JFrame {
         fileMenu.add(saveItem);
         fileMenu.add(saveAsItem);
         menuBar.add(fileMenu);
-        setJMenuBar(menuBar);
+        frame.setJMenuBar(menuBar);
     }
 
     // MODIFIES: this
@@ -140,7 +140,7 @@ public class FileTamperDetectorGUI extends JFrame {
         selectionPanel.add(btnSelectAll);
         centerPanel.add(selectionPanel, BorderLayout.SOUTH);
         
-        add(centerPanel, BorderLayout.CENTER);
+        frame.add(centerPanel, BorderLayout.CENTER);
     }
 
     // MODIFIES: this
@@ -150,7 +150,7 @@ public class FileTamperDetectorGUI extends JFrame {
         logArea.setEditable(false);
         JScrollPane logScroller = new JScrollPane(logArea);
         logScroller.setBorder(BorderFactory.createTitledBorder("Activity Logs"));
-        add(logScroller, BorderLayout.SOUTH);
+        frame.add(logScroller, BorderLayout.SOUTH);
         printLog("System started. Welcome to File Tamper Detector!");
     }
 
@@ -181,18 +181,20 @@ public class FileTamperDetectorGUI extends JFrame {
         buttonPanel.add(btnSnapshot);
         buttonPanel.add(btnVerify);
         buttonPanel.add(btnCheck);
-        add(buttonPanel, BorderLayout.EAST);
+        frame.add(buttonPanel, BorderLayout.EAST);
     }
 
     // EFFECTS: sets up the window closing event to prompt for save
     private void initWindowListener() {
-        addWindowListener(new java.awt.event.WindowAdapter() {
+        frame.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent windowEvent) {
-                if (currentWatchListPath.isEmpty()) {
+                if (watchList.getWatchList().isEmpty()) {
                     System.exit(0);
                 }
-                int option = messageBox("Quit", "Would you like to save your watch list before quitting?");
+                int option = JOptionPane.showConfirmDialog(frame, 
+                        "Would you like to save your watch list before quitting?", 
+                        "Quit", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
                 if (option == JOptionPane.YES_OPTION) {
                     saveWatchList("save");
                     System.exit(0);
@@ -228,7 +230,7 @@ public class FileTamperDetectorGUI extends JFrame {
     private void addTarget() {
         JFileChooser chooser = new JFileChooser();
         chooser.setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
-        int returnVal = chooser.showOpenDialog(this);
+        int returnVal = chooser.showOpenDialog(frame);
         
         if (returnVal == JFileChooser.APPROVE_OPTION) {
             File file = chooser.getSelectedFile();
@@ -287,7 +289,7 @@ public class FileTamperDetectorGUI extends JFrame {
     private void verifySelectedTargets() {
         List<String> selectedPaths = targetList.getSelectedValuesList();
         if (selectedPaths.isEmpty()) {
-            JOptionPane.showMessageDialog(this, 
+            JOptionPane.showMessageDialog(frame, 
                     "Please select targets from the list to verify/reset.", 
                     "No Selection", JOptionPane.WARNING_MESSAGE);
             return;
@@ -298,23 +300,30 @@ public class FileTamperDetectorGUI extends JFrame {
     }
 
     // MODIFIES: this
-    // EFFECTS: helper to find target by path and take a new snapshot
+    // EFFECTS: helper to find target by path and take a new snapshot. 
+    //          Removes the target completely if it no longer exists on the disk.
     private void resetBaselineForPath(String path) {
-        try {
-            WatchTarget targetToReset = null;
-            for (WatchTarget t : watchList.getWatchList()) {
-                if (t.getPath().equals(path)) {
-                    targetToReset = t;
-                    break;
-                }
+        WatchTarget targetToReset = null;
+        
+        for (WatchTarget t : watchList.getWatchList()) {
+            if (t.getPath().equals(path)) {
+                targetToReset = t;
+                break;
             }
-            if (targetToReset != null) {
+        }
+        
+        if (targetToReset != null) {
+            try {
+                WatchTarget newTarget = new WatchTarget(path);
                 watchList.removeWatchTarget(targetToReset);
-                watchList.addWatchTarget(new WatchTarget(path));
+                watchList.addWatchTarget(newTarget);
                 printLog("[OK] Verified & Reset baseline for: " + path);
+            } catch (Exception e) {
+                printLog("[ERROR] Target no longer exists on disk: " + path);
+                watchList.removeWatchTarget(targetToReset);
+                listModel.removeElement(path); 
+                printLog("[INFO] Automatically removed missing target from watch list.");
             }
-        } catch (Exception e) {
-            printLog("[ERROR] Could not reset baseline for " + path);
         }
     }
 
@@ -323,7 +332,7 @@ public class FileTamperDetectorGUI extends JFrame {
     private void takeSnapshot() {
         if (watchList.getWatchList().isEmpty()) {
             printLog("[WARNING] Watch list is empty. Nothing to snapshot.");
-            JOptionPane.showMessageDialog(this, "The watch list is currently empty.\nPlease add targets first.", 
+            JOptionPane.showMessageDialog(frame, "The watch list is currently empty.\nPlease add targets first.", 
                     "Empty Watch List", JOptionPane.INFORMATION_MESSAGE);
             return;
         }
@@ -360,7 +369,9 @@ public class FileTamperDetectorGUI extends JFrame {
     // EFFECTS: checks integrity against snapshots and displays a summary pop-up
     private void checkIntegrity() {
         if (watchList.getWatchList().isEmpty()) {
-            messageBox("Empty Watch List", "The watch list is currently empty.\nPlease add targets first.");
+            JOptionPane.showConfirmDialog(frame, 
+                    "The watch list is currently empty.\\nPlease add targets first.", 
+                    "Empty Watch List", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE);
             return;
         }
 
@@ -368,9 +379,9 @@ public class FileTamperDetectorGUI extends JFrame {
         boolean processAll = selectedPaths.isEmpty();
         
         if (processAll) {
-            printLog("--- Running Integrity Check (ALL) ---");
+            printLog("\n--- Running Integrity Check (ALL) ---");
         } else {
-            printLog("--- Running Integrity Check (Selected " + selectedPaths.size() + " Files) ---");
+            printLog("\n--- Running Integrity Check (Selected " + selectedPaths.size() + " Files) ---");
         }
         
         int[] stats = {0, 0, 0}; 
@@ -405,6 +416,7 @@ public class FileTamperDetectorGUI extends JFrame {
 
     // EFFECTS: displays a summary pop-up after integrity check
     private void showIntegritySummary(int[] stats) {
+        printLog("--- End of Integrity Check ---\n");
         String message = String.format("Integrity Check Complete!\n\n" 
                         + "Total files checked: %d\nFiles modified: %d\nTotal modifications found: %d", 
                 stats[0], stats[1], stats[2]);
@@ -415,7 +427,7 @@ public class FileTamperDetectorGUI extends JFrame {
             printLog("[OK] No changes detected. All files are secure.");
         }
         
-        JOptionPane.showMessageDialog(this, message, "Integrity Check Summary", messageType);
+        JOptionPane.showMessageDialog(frame, message, "Integrity Check Summary", messageType);
     }
 
     // EFFECTS: saves current watch list to JSON by opening file browser to choose save location
@@ -427,13 +439,14 @@ public class FileTamperDetectorGUI extends JFrame {
 
         JFileChooser chooser = new JFileChooser(new java.io.File("."));
         chooser.setDialogTitle("Save Watch List As...");
-        int userSelection = chooser.showSaveDialog(this);
+        int userSelection = chooser.showSaveDialog(frame);
         
         if (userSelection == JFileChooser.APPROVE_OPTION) {
             String path = chooser.getSelectedFile().getAbsolutePath();
             if (!path.toLowerCase().endsWith(".json")) {
                 path += ".json";
             }
+            currentWatchListPath = path;
             executeSave(path);
         }
     }
@@ -446,11 +459,11 @@ public class FileTamperDetectorGUI extends JFrame {
             writer.write(this.watchList);
             writer.close();
             printLog("[OK] Saved watch list to " + path);
-            JOptionPane.showMessageDialog(this, "The watch list is successfully saved to " + path + ".", 
+            JOptionPane.showMessageDialog(frame, "The watch list is successfully saved to " + path + ".", 
                     "Watch List Saved", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             printLog("[ERROR] Failed to save to " + path);
-            JOptionPane.showMessageDialog(this, "Failed to save the watch list to " + path + ".", 
+            JOptionPane.showMessageDialog(frame, "Failed to save the watch list to " + path + ".", 
                     "Save Watch List", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -460,19 +473,21 @@ public class FileTamperDetectorGUI extends JFrame {
     private void loadWatchList() {
         JFileChooser chooser = new JFileChooser(new java.io.File("."));
         chooser.setDialogTitle("Open Watch List");
-        int returnVal = chooser.showOpenDialog(this);
+        int returnVal = chooser.showOpenDialog(frame);
         
         if (returnVal == JFileChooser.APPROVE_OPTION) {
+            if (!watchList.getWatchList().isEmpty()) {
+                int option = JOptionPane.showConfirmDialog(frame, 
+                        "Would you like to save your watch list before loading a new one?", 
+                        "Save Watch List", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
+                if (option == JOptionPane.YES_OPTION) {
+                    saveWatchList("save");
+                } else if (option == JOptionPane.CANCEL_OPTION || option == JOptionPane.CLOSED_OPTION) {
+                    return;
+                }
+            }
             String path = chooser.getSelectedFile().getAbsolutePath();
             currentWatchListPath = path;
-
-            int option = messageBox("Save Watch List", 
-                    "Would you like to save your watch list before loading a new one?");
-            if (option == JOptionPane.YES_OPTION) {
-                saveWatchList("save");
-            } else if (option == JOptionPane.CANCEL_OPTION || option == JOptionPane.CLOSED_OPTION) {
-                return;
-            }
             executeLoad(path);
         }
     }
@@ -485,11 +500,11 @@ public class FileTamperDetectorGUI extends JFrame {
             this.watchList = reader.read();
             updateListModelAfterLoad();
             printLog("[OK] Loaded watch list from " + path);
-            JOptionPane.showMessageDialog(this, "The watch list is successfully loaded from " + path + ".", 
+            JOptionPane.showMessageDialog(frame, "The watch list is successfully loaded from " + path + ".", 
                     "Watch List Loaded", JOptionPane.INFORMATION_MESSAGE);
         } catch (Exception e) {
             printLog("[ERROR] Failed to load data from " + path);
-            JOptionPane.showMessageDialog(this, "Failed to load the watch list from " + path + ".", 
+            JOptionPane.showMessageDialog(frame, "Failed to load the watch list from " + path + ".", 
                     "Load Watch List", JOptionPane.ERROR_MESSAGE);
         }
     }
@@ -501,10 +516,5 @@ public class FileTamperDetectorGUI extends JFrame {
         for (WatchTarget target : watchList.getWatchList()) {
             listModel.addElement(target.getPath());
         }
-    }
-
-    // EFFECTS: popup a new window to display the about information of the application
-    private int messageBox(String title, String message) {
-        return JOptionPane.showConfirmDialog(this, message, title, JOptionPane.INFORMATION_MESSAGE);
     }
 }
