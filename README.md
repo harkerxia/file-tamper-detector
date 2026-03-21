@@ -29,9 +29,8 @@ Whether you are a student, freelancer, or security enthusiast, this tool allows 
 
 ### Installation & Running
 1. **Clone the repository:**
-   (Replace the URL with your actual GitHub repository link)
-   > git clone [https://github.com/YourUsername/File-Tamper-Detector.git](https://github.com/YourUsername/File-Tamper-Detector.git)
-   > cd File-Tamper-Detector
+   > git clone [https://github.com/harkerx/file-tamper-detector.git](https://github.com/harkerx/file-tamper-detector.git)
+   > cd file-tamper-detector
 
 2. **Compile the source code:**
    Open your terminal in the `src/main` folder (or project root, depending on your setup) and run:
@@ -51,6 +50,7 @@ Whether you are a student, freelancer, or security enthusiast, this tool allows 
 
 ## Architecture & Design
 This project strictly follows the **Model-View-Controller (MVC)** design pattern. The backend (`model` and `persistence` packages) handles cryptographic hashing and data storage independently of the frontend (`ui` package), which is built entirely with Java Swing.
+
 
 # User Stories
 - As a user, I want to be able to add a new watch target (a folder or file path) to my watch list so that I can track the integrity of an arbitrary number of locations.  
