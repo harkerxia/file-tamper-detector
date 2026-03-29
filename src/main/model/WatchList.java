@@ -29,6 +29,7 @@ public class WatchList implements Storable {
             }
         }
         this.watchList.add(watchTarget);
+        EventLog.getInstance().logEvent(new Event("Added watch target to watch list: " + watchTarget.getPath()));
     }
 
     // REQUIRES: watchList contains watchTarget
@@ -36,6 +37,7 @@ public class WatchList implements Storable {
     // EFFECTS: Removes a watch target from the watch list.
     public void removeWatchTarget(WatchTarget watchTarget) {
         watchList.remove(watchTarget);
+        EventLog.getInstance().logEvent(new Event("Removed watch target from watch list: " + watchTarget.getPath()));
     }
 
     // EFFECTS: Returns a list of all watch targets in the watch list.

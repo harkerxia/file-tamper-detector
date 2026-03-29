@@ -67,12 +67,14 @@ public class WatchTarget implements Storable {
         String hash = computeHash(this.path);
         Snapshot snapshot = new Snapshot(this.path, hash, lastModified);
         this.baseline.add(snapshot);
+        EventLog.getInstance().logEvent(new Event("Took new snapshot for target: " + this.path));
         return snapshot;
     }
 
     // EFFECTS: Compares the current state of files in the path against the baseline
     //          and returns a list of strings describing any changes (deleted, modified).
     public List<String> checkIntegrity() throws Exception {
+        EventLog.getInstance().logEvent(new Event("Checked integrity for target: " + this.path));
         List<String> report = new ArrayList<>();
 
         File file = new File(this.path);
