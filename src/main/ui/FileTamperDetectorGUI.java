@@ -5,8 +5,11 @@ import java.io.*;
 import javax.swing.*;
 import java.util.List;
 
+import model.Event;
+import model.EventLog;
 import model.WatchList;
 import model.WatchTarget;
+
 import persistence.WatchListReader;
 import persistence.WatchListWriter;
 
@@ -190,6 +193,7 @@ public class FileTamperDetectorGUI {
             @Override
             public void windowClosing(java.awt.event.WindowEvent windowEvent) {
                 if (watchList.getWatchList().isEmpty()) {
+                    printAllLogs();
                     System.exit(0);
                 }
                 int option = JOptionPane.showConfirmDialog(frame, 
@@ -197,8 +201,10 @@ public class FileTamperDetectorGUI {
                         "Quit", JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE);
                 if (option == JOptionPane.YES_OPTION) {
                     saveWatchList("save");
+                    printAllLogs();
                     System.exit(0);
                 } else if (option == JOptionPane.NO_OPTION) {
+                    printAllLogs();
                     System.exit(0);
                 }
             }
@@ -210,6 +216,13 @@ public class FileTamperDetectorGUI {
     private void printLog(String message) {
         logArea.append(message + "\n");
         logArea.setCaretPosition(logArea.getDocument().getLength());
+    }
+
+    // EFFECTS: prints all logged events to the console before exiting
+    private void printAllLogs() {
+        for (Event log : EventLog.getInstance()) {
+            System.out.println(log.toString());
+        }
     }
 
     // MODIFIES: this
@@ -370,7 +383,7 @@ public class FileTamperDetectorGUI {
     private void checkIntegrity() {
         if (watchList.getWatchList().isEmpty()) {
             JOptionPane.showConfirmDialog(frame, 
-                    "The watch list is currently empty.\\nPlease add targets first.", 
+                    "The watch list is currently empty.\nPlease add targets first.", 
                     "Empty Watch List", JOptionPane.DEFAULT_OPTION, JOptionPane.INFORMATION_MESSAGE);
             return;
         }
