@@ -71,32 +71,32 @@ This project strictly follows the **Model-View-Controller (MVC)** design pattern
 - You can reload the state of my application by clicking the "Load Watch List" button in the menu bar.  
 
 ## Phase 4: Task 2
-Sun Mar 29 03:21:04 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
-Sun Mar 29 03:21:04 PDT 2026
-Added watch target to watch list: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
-Sun Mar 29 03:21:23 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:21:23 PDT 2026
-Added watch target to watch list: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:22:48 PDT 2026
-Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
-Sun Mar 29 03:22:48 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
-Sun Mar 29 03:22:48 PDT 2026
-Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:22:48 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:23:12 PDT 2026
-Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:23:12 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:23:31 PDT 2026
-Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
-Sun Mar 29 03:23:43 PDT 2026
-Removed watch target from watch list: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
-Sun Mar 29 03:23:48 PDT 2026
-Removed watch target from watch list: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:21:04 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:21:04 PDT 2026
+- Added watch target to watch list: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:21:23 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:21:23 PDT 2026
+- Added watch target to watch list: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:22:48 PDT 2026
+- Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:22:48 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:22:48 PDT 2026
+- Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:22:48 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:23:12 PDT 2026
+- Checked integrity for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:23:12 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:23:31 PDT 2026
+- Took new snapshot for target: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
+- Sun Mar 29 03:23:43 PDT 2026
+- Removed watch target from watch list: C:\Users\Administrator\Desktop\Important Docs\google_password.txt
+- Sun Mar 29 03:23:48 PDT 2026
+- Removed watch target from watch list: C:\Users\Administrator\Desktop\Important Docs\bitcoin_seed_phrase.txt
 
 ## Phase 4: Task 3
 If I had more time to work on the project, I would refactor the relationship between my user interface classes (FileTamperDetectorGUI / FileTamperDetector) and the primary model class (WatchList) by implementing the Observer Design Pattern. Currently, as reflected in the UML class diagram, the UI classes have a direct, tightly coupled association with the WatchList. Whenever a WatchTarget is added or removed, the GUI must manually synchronize its visual components (e.g., explicitly calling listModel.addElement() or removeElement()) to match the backend data.
